@@ -120,6 +120,8 @@ const state = {
   ownerFilter: "all",
   blogFilter: "all",
   blogSort: "views",
+  sfFilter: "all",
+  blogSummary: "",
   say: "boss",
   audience: savedAudience(),
   replyTo: null,
@@ -283,6 +285,7 @@ function renderAll() {
   renderLounge();
   renderTasks();
   renderBlog();
+  renderShortform();
   renderThreads();
   renderCampaigns();
   renderMoney();
@@ -506,7 +509,8 @@ function renderBlog() {
   const pub = all.filter(b => b.status === "published").length;
   const draft = all.filter(b => b.status === "draft").length;
   const totalViews = all.reduce((s, b) => s + (Number(b.views) || 0), 0);
-  $("#blogSummary").textContent = `${all.length}편 · 발행 ${pub} · 임시저장 ${draft} · 누적 조회 ${fmtViews(totalViews)}`;
+  state.blogSummary = `${all.length}편 · 발행 ${pub} · 임시저장 ${draft} · 누적 조회 ${fmtViews(totalViews)}`;
+  renderContentHead();
   const cnt = $("#blogCount");
   if (cnt) cnt.textContent = all.length;
 
@@ -588,6 +592,111 @@ $("#blogList").addEventListener("click", e => {
   }
   openBlogSheet(row.dataset.key);
 });
+
+/* 5-2-1. 숏폼 — 네이버 클립 · 유튜브 쇼츠 · 틱톡
+   RTDB `hq/content/shortform/{키}` 한 건이 영상 한 편입니다.
+   naver / youtube / tiktok / shop 에 주소가 있는 것만 배지로 보입니다. */
+const SF_PLATFORMS = [
+  { key: "naver", label: "네이버 클립에서 영상 보기", short: "네이버 클립" },
+  { key: "youtube", label: "유튜브 쇼츠에서 영상 보기", short: "유튜브 쇼츠" },
+  { key: "tiktok", label: "틱톡에서 영상 보기", short: "틱톡" }
+];
+
+function sfArr() {
+  const s = state.data?.content?.shortform || {};
+  return Object.entries(s)
+    .map(([key, v]) => ({ key, ...v, no: Number(v.no ?? key.replace(/\D/g, "")) }))
+    .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || b.no - a.no);
+}
+
+function sfCount(arr, key) {
+  return arr.filter(x => x[key]).length;
+}
+
+function renderShortform() {
+  const all = sfArr();
+  const cnt = $("#shortformCount");
+  if (cnt) cnt.textContent = all.length;
+
+  $$("#sfFilters .chip").forEach(c => c.classList.toggle("is-on", c.dataset.sf === state.sfFilter));
+  const list = state.sfFilter === "all" ? all : all.filter(x => x[state.sfFilter]);
+
+  const box = $("#shortformList");
+  if (!box) return;
+  if (!list.length) {
+    box.innerHTML = `<div class="empty">${all.length ? "이 플랫폼에 올린 숏폼이 없습니다" : "등록된 숏폼이 없습니다"}</div>`;
+    return;
+  }
+
+  box.innerHTML = list.map(s => {
+    const primary = s.naver || s.youtube || s.tiktok || s.shop || "";
+    const badges = SF_PLATFORMS.filter(p => s[p.key]).map(p =>
+      `<a class="pf ${p.key}" href="${esc(s[p.key])}" target="_blank" rel="noopener noreferrer" title="${esc(p.label)}">▶ ${esc(p.short)}</a>`).join("");
+    const shop = s.shop
+      ? `<a class="pf shop" href="${esc(s.shop)}" target="_blank" rel="noopener noreferrer" title="상품 페이지 열기">🛒 상품</a>`
+      : "";
+    const date = s.date ? String(s.date).replace(/-/g, ".").slice(2) : "";
+    const meta = [
+      date ? `<span class="sf-date">${esc(date)}</span>` : "",
+      s.source ? `<span class="sf-src">${esc(s.source)}</span>` : "",
+      s.length ? `<span class="sf-len">⏱ ${esc(s.length)}</span>` : ""
+    ].join("");
+    const title = primary
+      ? `<a class="sf-title" href="${esc(primary)}" target="_blank" rel="noopener noreferrer" title="영상 열기">${esc(s.title)}</a>`
+      : `<span class="sf-title">${esc(s.title)}</span>`;
+    return `
+      <div class="sf-item" data-id="${esc(s.key)}" data-url="${esc(primary)}"${primary ? ` title="누르면 영상이 새 탭에서 열립니다"` : ""}>
+        <div class="sf-head">
+          <span class="sf-no">${s.no}</span>
+          <div class="sf-text">
+            ${title}
+            <div class="sf-meta">${meta}</div>
+            ${s.product ? `<div class="sf-product">${esc(s.product)}</div>` : ""}
+            ${s.note ? `<div class="sf-note">${esc(s.note)}</div>` : ""}
+          </div>
+        </div>
+        <div class="sf-links">${badges}${shop}</div>
+      </div>`;
+  }).join("");
+}
+
+$("#sfFilters").addEventListener("click", e => {
+  const btn = e.target.closest("[data-sf]");
+  if (!btn) return;
+  state.sfFilter = btn.dataset.sf;
+  renderShortform();
+  renderContentHead();
+});
+
+/* 숏폼 행 클릭 = 영상 바로가기. 배지·제목 링크는 브라우저가 그대로 엽니다. */
+$("#shortformList").addEventListener("click", e => {
+  if (e.target.closest("a")) return;
+  const row = e.target.closest(".sf-item");
+  if (row && row.dataset.url) window.open(row.dataset.url, "_blank", "noopener,noreferrer");
+});
+
+/* 콘텐츠 현황 머리말 — 지금 열린 소메뉴에 맞는 요약을 보여 줍니다. */
+function renderContentHead() {
+  const el = $("#blogSummary");
+  if (!el) return;
+  const pane = normalizeRoute(location.hash).pane;
+  if (pane === "shortform") {
+    const all = sfArr();
+    el.textContent = `숏폼 ${all.length}편 · 네이버 클립 ${sfCount(all, "naver")} · 유튜브 쇼츠 ${sfCount(all, "youtube")} · 틱톡 ${sfCount(all, "tiktok")}`;
+    return;
+  }
+  if (pane === "threads") {
+    const t = Object.values(state.data?.content?.threads || {});
+    el.textContent = `스레드 ${t.length}건 · 게시 ${t.filter(x => x.status === "posted").length} · 작성 중 ${t.filter(x => x.status === "drafting").length}`;
+    return;
+  }
+  if (pane === "campaigns") {
+    const c = Object.values(state.data?.content?.campaigns || {});
+    el.textContent = `캠페인 ${c.length}건 · 미제출 ${c.filter(x => x.status !== "submitted").length}`;
+    return;
+  }
+  el.textContent = state.blogSummary || "";
+}
 
 /* 5-3. 스레드 */
 function renderThreads() {
@@ -2851,6 +2960,7 @@ function applyRoute() {
     $$(".pane", sec).forEach(p => { p.hidden = p.dataset.pane !== pane; });
     $$(".subnav .sub-btn", sec).forEach(b => b.classList.toggle("is-on", b.dataset.pane === pane));
   if (view === "meeting" && pane === "lounge") renderLounge(true);
+  if (view === "content") renderContentHead();
   }
 
   localStorage.setItem(ROUTE_KEY, `#${view}${pane ? "/" + pane : ""}`);

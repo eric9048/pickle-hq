@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
-<link rel="stylesheet" href="style.css?v=20261201d">
+<link rel="stylesheet" href="style.css?v=20261201e">
 </head>
 <body>
 
@@ -311,6 +311,7 @@
 
       <div class="subnav" data-subnav="content">
         <button class="sub-btn is-on" data-pane="blog" type="button">네이버 블로그 <b class="pill" id="blogCount">0</b></button>
+        <button class="sub-btn" data-pane="shortform" type="button">숏폼 <b class="pill" id="shortformCount">0</b></button>
         <button class="sub-btn" data-pane="threads" type="button">스레드 <b class="pill" id="threadCount">0</b></button>
         <button class="sub-btn" data-pane="campaigns" type="button">캠페인 마감 <b class="pill" id="campaignCount">0</b></button>
       </div>
@@ -335,6 +336,22 @@
           <p class="blog-note" id="blogViewsNote">👁 조회수는 네이버 블로그 통계의 글별 <b>누적</b> 조회수입니다(2026-11-28 21:28 기준) · 기본 정렬은 조회 많은 순</p>
           <p class="blog-note" id="blogDraftNote">📄 임시저장 글은 개별 주소가 없어, 누르면 내 블로그(eric_pm)가 열립니다. 글쓰기(+) → 임시저장(저장) 목록에서 이 글을 골라 확인·발행하세요.</p>
           <div class="blog-list tall" id="blogList"></div>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="shortform" hidden>
+        <div class="card">
+          <div class="sub-head">
+            <h3>숏폼 <span class="tag">클립 · 쇼츠 · 틱톡</span></h3>
+            <div class="filters small" id="sfFilters">
+              <button class="chip is-on" data-sf="all" type="button">전체</button>
+              <button class="chip" data-sf="naver" type="button">네이버 클립</button>
+              <button class="chip" data-sf="youtube" type="button">유튜브 쇼츠</button>
+              <button class="chip" data-sf="tiktok" type="button">틱톡</button>
+            </div>
+          </div>
+          <p class="blog-note" id="shortformNote">▶ 배지를 누르면 그 플랫폼의 영상이 새 탭에서 열립니다. 제목을 눌러도 됩니다.</p>
+          <div class="sf-list" id="shortformList"></div>
         </div>
       </div>
 
@@ -398,6 +415,6 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="app.js?v=20261201d"></script>
+<script type="module" src="app.js?v=20261201e"></script>
 </body>
 </html>

@@ -665,6 +665,59 @@ a.blog-views.is-draft-open:hover { border-color: var(--amber); text-decoration: 
 .blog-row.is-draft .blog-title { color: var(--amber); }
 .blog-row.is-hidden .blog-title { color: var(--muted); text-decoration: line-through; }
 
+/* 숏폼 — 네이버 클립 · 유튜브 쇼츠 · 틱톡 */
+.sf-list {
+  display: grid; gap: 8px;
+  max-height: min(64vh, 620px); overflow-y: auto;
+  padding-right: 4px; scrollbar-width: thin;
+}
+.sf-item {
+  display: grid; gap: 8px;
+  background: var(--card-2); border: 1px solid var(--line);
+  border-radius: var(--r-sm); padding: 11px 12px;
+  cursor: pointer; transition: .15s;
+}
+.sf-item:hover { border-color: var(--line-2); background: var(--card); }
+.sf-head { display: flex; gap: 9px; align-items: flex-start; min-width: 0; }
+.sf-no {
+  flex: 0 0 auto; min-width: 26px;
+  font-size: .7rem; font-weight: 800; color: var(--p-lav-ink);
+  background: var(--p-lav); border: 1px solid var(--p-lav-line);
+  border-radius: 7px; padding: 2px 0; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.sf-text { display: grid; gap: 4px; min-width: 0; }
+.sf-title {
+  font-size: .85rem; font-weight: 800; color: var(--ink);
+  text-decoration: none; line-height: 1.35;
+}
+a.sf-title:hover { color: var(--accent-ink); text-decoration: underline; }
+.sf-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: .7rem; color: var(--muted); }
+.sf-date { font-variant-numeric: tabular-nums; }
+.sf-src {
+  font-size: .66rem; font-weight: 800; color: var(--ink-2);
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 999px; padding: 1px 8px;
+}
+.sf-len { font-variant-numeric: tabular-nums; }
+.sf-product { font-size: .74rem; color: var(--ink-2); line-height: 1.4; }
+.sf-note {
+  font-size: .69rem; color: var(--muted); line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.sf-links { display: flex; gap: 6px; flex-wrap: wrap; padding-left: 35px; }
+.pf {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: .72rem; font-weight: 800; text-decoration: none;
+  border-radius: 999px; padding: 5px 11px; min-height: 28px;
+  border: 1px solid var(--line); transition: .15s; white-space: nowrap;
+}
+.pf:hover { transform: translateY(-1px); border-color: var(--line-2); }
+.pf.naver { background: var(--p-mint); color: var(--p-mint-ink); border-color: var(--p-mint-line); }
+.pf.youtube { background: var(--p-blush); color: var(--p-blush-ink); border-color: var(--p-blush-line); }
+.pf.tiktok { background: var(--p-lav); color: var(--p-lav-ink); border-color: var(--p-lav-line); }
+.pf.shop { background: var(--p-butter); color: var(--p-butter-ink); border-color: var(--p-butter-line); }
+
 .mini-list { display: grid; gap: 8px; }
 .mini-item {
   display: grid; gap: 6px;
@@ -1288,6 +1341,7 @@ html[data-theme="dark"] .toast { background: #F3EDE1; color: #2B2822; }
   .stat-lbl { font-size: .6rem; }
   .stat { padding: 10px 4px 9px; }
   .brand-text strong { font-size: 1.04rem; }
+  .sf-links { padding-left: 0; }
 }
 
 @media (max-width: 380px) {
