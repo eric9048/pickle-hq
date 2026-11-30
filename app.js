@@ -484,6 +484,20 @@ function blogUrl(b) {
   return "";
 }
 
+/* 임시저장 글 — 네이버는 임시저장 글에 공개 개별 주소를 주지 않습니다(2026-11-30 확인:
+   PostWriteForm + 임시저장 번호로 열면 '삭제되었거나 존재하지 않는 게시물'이 뜨고,
+   목록은 글쓰기 화면의 '저장 N'에서만 열립니다). 그래서 모바일 글쓰기 화면으로 보내고,
+   그 화면의 저장 목록에서 고르게 합니다. RTDB에 draftUrl이 있으면 그 값을 먼저 씁니다. */
+const NAVER_WRITE_ENTRY = "https://m.blog.naver.com/PostWriteForm.naver?blogId=eric_pm";
+function blogDraftUrl(b) {
+  if (!b) return "";
+  if (b.draftUrl) return String(b.draftUrl);
+  return b.status === "draft" ? NAVER_WRITE_ENTRY : "";
+}
+function blogOpenUrl(b) {
+  return blogUrl(b) || blogDraftUrl(b);
+}
+
 function renderBlog() {
   const all = blogArr();
   const pub = all.filter(b => b.status === "published").length;
@@ -507,19 +521,23 @@ function renderBlog() {
       `<option value="${k}"${b.status === k ? " selected" : ""}>${v}</option>`).join("");
     const date = b.date ? String(b.date).slice(5).replace("-", "/") : "";
     const url = blogUrl(b);
-    const title = url
-      ? `<a class="blog-title" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="네이버 블로그에서 열기">${esc(b.title)}</a>`
+    const draftUrl = url ? "" : blogDraftUrl(b);
+    const openUrl = url || draftUrl;
+    const title = openUrl
+      ? `<a class="blog-title" href="${esc(openUrl)}" target="_blank" rel="noopener noreferrer" title="${url ? "네이버 블로그에서 열기" : "네이버 글쓰기 화면 열기 · 오른쪽 저장에서 임시저장 글을 고릅니다"}">${esc(b.title)}${draftUrl ? " ↗" : ""}</a>`
       : `<span class="blog-title" title="아직 공개 글이 없습니다 · 눌러서 상세 보기">${esc(b.title)}</span>`;
     const views = b.status === "published"
       ? `<span class="blog-views" title="네이버 블로그 누적 조회수 ${fmtViews(b.views)}회">👁 ${fmtViews(b.views)}</span>`
-      : `<span class="blog-views is-off" title="공개되지 않은 글이라 조회수가 없습니다">${b.status === "hidden" ? "비공개" : "미발행"}</span>`;
+      : draftUrl
+        ? `<a class="blog-views is-draft-open" href="${esc(draftUrl)}" target="_blank" rel="noopener noreferrer" title="네이버 글쓰기 화면이 열립니다 · 저장(앱은 오른쪽 아래, PC는 오른쪽 위)에서 이 임시저장 글을 고르세요">임시저장 열기 ↗</a>`
+        : `<span class="blog-views is-off" title="공개되지 않은 글이라 조회수가 없습니다">${b.status === "hidden" ? "비공개" : "미발행"}</span>`;
     return `
-      <div class="blog-row ${cls}" data-key="${esc(b.key)}" data-url="${esc(url)}"${url ? ' title="누르면 네이버 블로그 글이 새 탭에서 열립니다"' : ""}>
+      <div class="blog-row ${cls}" data-key="${esc(b.key)}" data-url="${esc(openUrl)}"${openUrl ? ` title="${url ? "누르면 네이버 블로그 글이 새 탭에서 열립니다" : "누르면 네이버 글쓰기 화면이 새 탭에서 열립니다 · 저장에서 임시저장 글을 고르세요"}"` : ""}>
         <span class="blog-no">${b.no}</span>
         ${title}
         ${views}
         <span class="blog-date">${esc(date)}</span>
-        <button class="mini-btn blog-memo" data-act="blog-memo" data-key="${esc(b.key)}" type="button" aria-label="${b.no}호 메모·상태 열기" title="메모 · 상태 보기">${url ? "메모" : "상세"}</button>
+        <button class="mini-btn blog-memo" data-act="blog-memo" data-key="${esc(b.key)}" type="button" aria-label="${b.no}호 메모·상태 열기" title="메모 · 상태 보기">${openUrl ? "메모" : "상세"}</button>
         <select data-act="blog-status" data-key="${esc(b.key)}" aria-label="${b.no}호 상태">${opts}</select>
       </div>`;
   }).join("");
@@ -557,7 +575,7 @@ $("#blogList").addEventListener("click", e => {
     return;
   }
   if (e.target.closest("select, input")) return;
-  if (e.target.closest("a.blog-title")) return; /* 새 탭 링크는 브라우저가 그대로 엽니다 */
+  if (e.target.closest("a.blog-title, a.blog-views")) return; /* 새 탭 링크는 브라우저가 그대로 엽니다 */
   const row = e.target.closest(".blog-row");
   if (!row) return;
   const url = row.dataset.url;
@@ -2471,9 +2489,14 @@ function openBlogSheet(key) {
   const b = blogArr().find(x => x.key === key);
   if (!b) return;
   const url = blogUrl(b);
+  const draftUrl = url ? "" : blogDraftUrl(b);
   const link = url
     ? `<div class="sheet-row"><span class="k">블로그 글</span><span class="v"><a class="mini-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">네이버에서 열기 ↗</a></span></div>`
-    : `<div class="sheet-row"><span class="k">블로그 글</span><span class="v">공개 글 없음 (임시저장)</span></div>`;
+    : draftUrl
+      ? `<div class="sheet-row"><span class="k">임시저장 확인</span><span class="v"><a class="mini-link" href="${esc(draftUrl)}" target="_blank" rel="noopener noreferrer">글쓰기 → 저장에서 열기 ↗</a></span></div>`
+        + `<div class="sheet-row"><span class="k">임시저장 번호</span><span class="v">${esc(b.tempLogNo || "-")}</span></div>`
+        + `<div class="kv-note">네이버는 임시저장 글에 공개 주소를 주지 않습니다. 열린 글쓰기 화면에서 저장(아이폰 앱은 오른쪽 아래, PC는 오른쪽 위)을 누르면 이 글을 고를 수 있습니다.</div>`
+      : `<div class="sheet-row"><span class="k">블로그 글</span><span class="v">공개 글 없음 (임시저장)</span></div>`;
   openSheet(`${b.no}호 상세`, `
     <div class="sheet-field">
       <span class="sheet-label">제목</span>
@@ -2493,7 +2516,7 @@ function openBlogSheet(key) {
       ${statusChips(Object.entries(BLOG_STATUS), b.status, "blog-status", `data-key="${esc(b.key)}"`)}
     </div>
     ${memoBlock(`${ROOT}/content/blog/${b.key}`, b.note, "메모 · 집필 내역")}
-    <div class="kv-note">글 행을 누르면 네이버 블로그 글이 새 탭에서 열립니다. 제목·메모·상태는 이 화면에서 고칠 수 있어요. 발행은 사장님이 직접 결정합니다.</div>
+    <div class="kv-note">글 행을 누르면 해당 호의 네이버 화면이 새 탭에서 열립니다(임시저장 글은 네이버 글쓰기 화면이 열리고, 그곳 저장에서 목록을 고릅니다). 제목·메모·상태는 이 화면에서 고칠 수 있어요. 발행은 사장님이 직접 결정합니다.</div>
   `);
 }
 

@@ -653,6 +653,12 @@ a.mini-title-link:hover { color: var(--accent-ink); text-decoration: underline; 
   color: var(--muted); background: transparent;
   border: 1px dashed var(--line-2); font-weight: 600;
 }
+/* 임시저장 글: 네이버 개별 주소가 없어 글쓰기 화면(저장 목록)으로 보냅니다 */
+a.blog-views.is-draft-open {
+  color: var(--amber); background: var(--amber-soft);
+  border: 1px solid var(--p-butter-line); text-decoration: none;
+}
+a.blog-views.is-draft-open:hover { border-color: var(--amber); text-decoration: underline; }
 .blog-memo { font-size: .69rem; padding: 4px 8px; }
 .blog-row select { padding: 4px 7px; font-size: .72rem; border-radius: 8px; }
 .blog-row.is-draft { border-color: var(--p-butter-line); background: color-mix(in srgb, var(--p-butter) 45%, var(--card-2)); }
