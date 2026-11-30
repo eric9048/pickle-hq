@@ -1,21 +1,25 @@
 <!doctype html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FBF7EF">
 <title>합동 비서실</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏢%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=20261128a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%92%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
+<link rel="stylesheet" href="style.css?v=20261201a">
 </head>
 <body>
 
 <!-- ── 접속 잠금 ───────────────────────────────────────────── -->
 <div id="gate" class="gate">
   <form id="gateForm" class="gate-card" autocomplete="off">
-    <div class="gate-logo">🏢</div>
+    <div class="gate-logo">🥒</div>
     <h1>합동 비서실</h1>
     <p class="muted">접속 PIN을 입력하세요</p>
     <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8"
@@ -30,36 +34,90 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="logo">🏢</span>
+      <span class="logo">🥒</span>
       <div class="brand-text">
         <strong>합동 비서실</strong>
         <small id="syncState">연결 중…</small>
       </div>
     </div>
     <div class="top-actions">
+      <button id="usageBtn" class="icon-btn" type="button" title="비서별 사용량" aria-label="비서별 사용량">📊</button>
       <button id="themeBtn" class="icon-btn" type="button" title="테마 전환" aria-label="테마 전환">🌙</button>
-      <button id="logoutBtn" class="icon-btn" type="button" title="로그아웃">나가기</button>
+      <button id="logoutBtn" class="icon-btn ghost" type="button" title="로그아웃">나가기</button>
     </div>
   </header>
 
-  <!-- 대메뉴 -->
+  <!-- 대메뉴 · 모바일에서는 하단 5탭 바, 데스크톱에서는 상단 탭 -->
   <nav class="mainnav" id="mainNav" role="tablist" aria-label="대메뉴">
     <button class="nav-btn" data-view="home" role="tab" type="button"><span class="ico">🏠</span><span class="lbl">홈</span></button>
-    <button class="nav-btn" data-view="meeting" role="tab" type="button"><span class="ico">💬</span><span class="lbl">회의실</span></button>
     <button class="nav-btn" data-view="tasks" role="tab" type="button"><span class="ico">📋</span><span class="lbl">업무</span></button>
+    <button class="nav-btn center" data-view="meeting" role="tab" type="button"><span class="ico"><img src="assets/tab-pickle.png" alt="" width="256" height="256"></span><span class="lbl">회의실</span></button>
     <button class="nav-btn" data-view="content" role="tab" type="button"><span class="ico">📝</span><span class="lbl">콘텐츠</span></button>
-    <button class="nav-btn" data-view="revenue" role="tab" type="button"><span class="ico">💰</span><span class="lbl">수익·장부</span></button>
+    <button class="nav-btn" data-view="revenue" role="tab" type="button"><span class="ico">💰</span><span class="lbl">수익</span></button>
   </nav>
 
   <main class="wrap">
 
     <!-- ── 홈 ─────────────────────────────────────────────── -->
     <section class="view" data-view="home">
-      <div class="view-head">
-        <h2>🏠 오늘의 비서실</h2>
-        <span class="hint" id="homeStamp"></span>
+
+      <div class="hero">
+        <div class="hero-bubble">
+          <b>사장님, 안녕하세요! 🥒</b>
+          <span id="heroBubbleText">오늘 비서실 소식을 모아 왔어요.</span>
+          <div class="hero-people" aria-label="오늘 함께하는 비서">
+            <span class="hero-who">🦉 로빈</span>
+            <span class="hero-who">✨ 제시</span>
+            <span class="hero-who">🍀 제리</span>
+            <span class="hero-who">💎 제미나이</span>
+            <span class="hero-who">👑 사장님</span>
+          </div>
+        </div>
+        <div class="hero-art">
+          <picture>
+            <source srcset="assets/office-hero.webp" type="image/webp">
+            <img src="assets/office-hero.png" width="1200" height="800"
+                 alt="로빈·제시·제리·제미나이 네 비서가 함께 일하는 합동 비서실 3D 오피스">
+          </picture>
+          <span class="hero-date" id="homeStamp"></span>
+        </div>
       </div>
+
+      <!-- 원형 파스텔 상태 배지 -->
+      <div class="stat-row" id="heroStats">
+        <button class="stat mint" type="button" data-quick="sync" title="실시간 연결 상태">
+          <span class="stat-ico" aria-hidden="true">🌿</span>
+          <span class="stat-val" id="statState">연결 중</span>
+          <span class="stat-lbl" id="statStateSub">시스템</span>
+        </button>
+        <button class="stat butter" type="button" data-quick-go="tasks" title="남은 업무 보기">
+          <span class="stat-ico" aria-hidden="true">📋</span>
+          <span class="stat-val" id="statTasks">0건</span>
+          <span class="stat-lbl" id="statTasksSub">남은 업무</span>
+        </button>
+        <button class="stat lavender" type="button" data-quick-go="content" title="콘텐츠 현황 보기">
+          <span class="stat-ico" aria-hidden="true">📝</span>
+          <span class="stat-val" id="statContent">0편</span>
+          <span class="stat-lbl" id="statContentSub">블로그</span>
+        </button>
+        <button class="stat blush" type="button" data-quick-go="revenue" title="수익·장부 보기">
+          <span class="stat-ico" aria-hidden="true">💰</span>
+          <span class="stat-val" id="statMoney">₩0</span>
+          <span class="stat-lbl" id="statMoneySub">제휴 매출</span>
+        </button>
+      </div>
+
+      <!-- 바로가기 -->
+      <div class="quick-row">
+        <button class="quick-chip" data-quick="lounge" type="button">🎲 AI 수다방</button>
+        <button class="quick-chip" data-quick="usage" type="button">📊 비서 사용량</button>
+        <button class="quick-chip" data-quick="feed" type="button">📨 메모 피드</button>
+        <button class="quick-chip" data-quick="campaigns" type="button">🏁 캠페인 마감</button>
+      </div>
+
+      <!-- 2×2 요약 그리드 -->
       <div class="home-grid" id="homeGrid"></div>
+
       <div class="card home-tip">
         <p>대메뉴에서 영역을 고르면 그 안의 소메뉴만 보입니다. 회의실은 사장님·로빈·제시·제리 네 명과 💎 제미나이가 실시간으로 함께 씁니다.</p>
       </div>
@@ -339,6 +397,6 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="app.js?v=20261128a"></script>
+<script type="module" src="app.js?v=20261201a"></script>
 </body>
 </html>

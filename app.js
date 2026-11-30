@@ -287,6 +287,7 @@ function renderAll() {
   renderCampaigns();
   renderMoney();
   renderFeed();
+  renderHomeExtras();
 
   const meta = state.data?.meta || {};
   $("#footStamp").textContent = meta.updatedAt
@@ -2882,3 +2883,145 @@ if (localStorage.getItem(AUTH_KEY) === "1") {
 } else {
   $("#pinInput").focus();
 }
+
+/* ── 8. 리뉴얼 UI 확장 (2026-12) ──────────────────────────────
+   홈 히어로의 상태 배지 · 인사말, 바로가기 칩, 비서별 사용량 한눈에 보기.
+   기존 RTDB 스키마와 렌더 로직은 그대로 두고 화면 요소만 덧붙입니다. */
+
+function setTextById(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+
+/* 배지처럼 좁은 자리에 쓰는 짧은 금액 표기 (₩1,234,567 → 123.5만) */
+function wonShort(n) {
+  const v = Number(n) || 0;
+  if (Math.abs(v) >= 100000000) return `${(v / 100000000).toFixed(1).replace(/\.0$/, "")}억`;
+  if (Math.abs(v) >= 10000) return `${(v / 10000).toFixed(1).replace(/\.0$/, "")}만`;
+  return won(v);
+}
+
+function todayMessageCount() {
+  const now = new Date();
+  const sameDay = d => d.getFullYear() === now.getFullYear()
+    && d.getMonth() === now.getMonth()
+    && d.getDate() === now.getDate();
+  return meetMessages().filter(m => m.ts && sameDay(new Date(Number(m.ts)))).length;
+}
+
+function renderHomeExtras() {
+  const tasks = tasksArr();
+  const doing = tasks.filter(t => t.status === "doing").length;
+  const waiting = tasks.filter(t => t.status === "waiting").length;
+  const blog = blogArr();
+  const aff = state.data?.finance?.affiliate || {};
+  const revenue = Number(aff.total?.revenue) || 0;
+  const connected = !!state.data;
+  const today = todayMessageCount();
+
+  setTextById("statState", connected ? "정상" : "연결 중");
+  setTextById("statStateSub", "시스템");
+
+  setTextById("statTasks", `${doing + waiting}건`);
+  setTextById("statTasksSub", "남은 업무");
+
+  setTextById("statContent", `${blog.length}편`);
+  setTextById("statContentSub", "블로그");
+
+  setTextById("statMoney", wonShort(revenue));
+  setTextById("statMoneySub", "제휴 매출");
+
+  setTextById("heroBubbleText", today
+    ? `오늘 남은 업무 ${doing + waiting}건(진행 ${doing} · 대기 ${waiting}), 회의실에 메시지 ${today}개가 오갔어요.`
+    : `오늘 남은 업무 ${doing + waiting}건(진행 ${doing} · 대기 ${waiting})이에요. 회의실에 첫 말을 남겨 보세요.`);
+
+  setTextById("heroBubbleText", today
+    ? `오늘 남은 업무 ${doing + waiting}건, 회의실에 메시지 ${today}개가 오갔어요.`
+    : `오늘 남은 업무 ${doing + waiting}건이에요. 회의실에 첫 말을 남겨 보세요.`);
+}
+
+/* 비서별 사용량 · AI 키 상태 한눈에 보기 */
+function openUsageOverview() {
+  const rows = ["robin", "jessi", "jerry"].map(k => {
+    const p = PEOPLE[k];
+    const u = usageData(k);
+    const when = u.updatedAt ? timeAgo(u.updatedAt) : "갱신 전";
+    const now = u.pct == null ? "미입력" : `사용 ${u.pct}%`;
+    return `
+      <button class="usage-row" type="button" data-usage-go="${k}" data-tone="${u.tone}"
+              title="${esc(p.name)} 사용량 ${now} — 눌러서 수정">
+        ${avatarHtml(k)}
+        <span class="usage-row-text">
+          <b>${esc(p.name)}</b>
+          <small>${esc(u.label)} · ${esc(when)} 갱신</small>
+        </span>
+        ${donutSvg(u.pct, u.tone)}
+      </button>`;
+  }).join("");
+
+  const gOn = !!geminiKey();
+  const cOn = !!chatgptKey();
+  const aiRows = `
+      <button class="usage-row" type="button" data-usage-go="gemini" title="제미나이 API 키 설정">
+        ${avatarHtml("gemini")}
+        <span class="usage-row-text">
+          <b>제미나이</b>
+          <small>${gOn ? `키 연결됨 · ${esc(geminiModel())}` : "키 미설정 · 눌러서 입력"}</small>
+        </span>
+        <span class="key-mark" aria-hidden="true">${gOn ? "🔑" : "＋"}</span>
+      </button>` + (CHATGPT_ENABLED ? `
+      <button class="usage-row" type="button" data-usage-go="chatgpt" title="ChatGPT API 키 설정">
+        ${avatarHtml("chatgpt")}
+        <span class="usage-row-text">
+          <b>ChatGPT</b>
+          <small>${cOn ? `키 연결됨 · ${esc(chatgptModel())}` : "키 미설정 · 눌러서 입력"}</small>
+        </span>
+        <span class="key-mark" aria-hidden="true">${cOn ? "🔑" : "＋"}</span>
+      </button>` : "");
+
+  openSheet("📊 비서별 사용량", `
+    <p class="sheet-hint">사용량은 각 비서 앱의 '내 피클' 탭에서 확인한 값을 사장님이 직접 넣어 주세요. 오른쪽 원형 그래프가 한도 상태를 보여 줍니다.</p>
+    <div class="usage-list">${rows}</div>
+    <div class="sheet-sep"></div>
+    <div class="sheet-label">AI 파트너</div>
+    <div class="usage-list">${aiRows}</div>
+  `);
+}
+
+$("#usageBtn").addEventListener("click", openUsageOverview);
+
+/* 사용량 시트 안에서 비서를 고르면 그 비서의 입력 시트로 이동 */
+sheetEl.addEventListener("click", e => {
+  const btn = e.target.closest("[data-usage-go]");
+  if (!btn) return;
+  const k = btn.dataset.usageGo;
+  if (k === "gemini") openGeminiSheet();
+  else if (k === "chatgpt") openChatgptSheet();
+  else openUsageSheet(k);
+});
+
+/* 홈의 바로가기 칩 · 상태 배지 */
+document.addEventListener("click", e => {
+  const t = e.target;
+  if (!t || typeof t.closest !== "function") return;
+
+  const chip = t.closest("[data-quick]");
+  if (chip) {
+    const k = chip.dataset.quick;
+    if (k === "lounge") go("meeting", "lounge");
+    else if (k === "feed") go("meeting", "feed");
+    else if (k === "campaigns") go("content", "campaigns");
+    else if (k === "usage") openUsageOverview();
+    else if (k === "sync") {
+      const s = $("#syncState");
+      toast(s ? s.textContent : "연결 상태를 확인하는 중입니다");
+    }
+    return;
+  }
+
+  const stat = t.closest("[data-quick-go]");
+  if (stat) {
+    const v = stat.dataset.quickGo;
+    go(v, DEFAULT_PANE[v]);
+  }
+});
