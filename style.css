@@ -653,7 +653,7 @@ a.mini-title-link:hover { color: var(--accent-ink); text-decoration: underline; 
   color: var(--muted); background: transparent;
   border: 1px dashed var(--line-2); font-weight: 600;
 }
-/* 임시저장 글: 네이버 개별 주소가 없어 글쓰기 화면(저장 목록)으로 보냅니다 */
+/* 임시저장 글: 네이버 개별 주소가 없어 내 블로그(eric_pm)로 보내고, 글쓰기(+) → 임시저장(저장) 목록에서 고릅니다 */
 a.blog-views.is-draft-open {
   color: var(--amber); background: var(--amber-soft);
   border: 1px solid var(--p-butter-line); text-decoration: none;
