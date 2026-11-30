@@ -1229,6 +1229,8 @@ html[data-theme="dark"] .toast { background: #F3EDE1; color: #2B2822; }
 
 /* ── 23. 좁은 화면 ────────────────────────────────────── */
 @media (max-width: 860px) {
+  /* 좁은 화면: 임시저장 배지를 숨겨 제목 폭을 지킵니다. 행·제목을 눌러도 같은 화면이 열립니다. */
+  a.blog-views.is-draft-open { display: none; }
   .kanban { grid-template-columns: 1fr; }
   .status-list { grid-template-columns: 1fr; }
   .blog-list { max-height: none; }
