@@ -7,6 +7,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import {
   getDatabase, ref, onValue, push, set, update, remove, off
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import {
+  getAuth, onAuthStateChanged, signInAnonymously
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 /* ── 1. 설정 ─────────────────────────────────────────────── */
 
@@ -253,6 +256,20 @@ $("#themeBtn").addEventListener("click", () => {
 /* ── 4. Firebase ─────────────────────────────────────────── */
 
 let db = null;
+let auth = null;
+let unsubBoard = null;
+let retriedAuth = false;
+
+/* 2026-12-01: DB 보안 규칙이 auth != null 로 잠겼으므로 익명 로그인 후에만 읽고 씁니다.
+   (PIN 1247 화면 잠금은 그대로이고, 인증은 사용자가 느끼지 못합니다.) */
+async function ensureAuth() {
+  if (auth.currentUser) return auth.currentUser;
+  await new Promise((resolve, reject) => {
+    const unsub = onAuthStateChanged(auth, user => { unsub(); resolve(user); }, err => { unsub(); reject(err); });
+  });
+  if (!auth.currentUser) await signInAnonymously(auth);
+  return auth.currentUser;
+}
 
 function startBoard() {
   if (state.ready) return;
@@ -260,20 +277,44 @@ function startBoard() {
 
   try {
     const fb = initializeApp(firebaseConfig);
+    auth = getAuth(fb);
     db = getDatabase(fb);
   } catch (err) {
+    state.ready = false;
     $("#syncState").textContent = "Firebase 초기화 실패";
     console.error(err);
     return;
   }
 
-  onValue(ref(db, ROOT), snap => {
+  $("#syncState").textContent = "연결 중…";
+  ensureAuth()
+    .catch(err => {
+      state.ready = false;
+      $("#syncState").textContent = "인증 실패: " + (err?.code || err);
+      console.error(err);
+    })
+    .then(user => { if (user) subscribeBoard(); });
+}
+
+function subscribeBoard() {
+  if (unsubBoard) unsubBoard();
+  unsubBoard = onValue(ref(db, ROOT), snap => {
     state.data = snap.val() || {};
     $("#syncState").textContent = "실시간 연결됨 · " + new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
     renderAll();
   }, err => {
-    $("#syncState").textContent = "연결 오류: " + err.code;
     console.error(err);
+    /* 익명 계정이 정리되었거나 토큰이 만료된 경우 한 번만 다시 로그인해 재구독합니다. */
+    if (err && err.code === "PERMISSION_DENIED" && !retriedAuth) {
+      retriedAuth = true;
+      $("#syncState").textContent = "다시 인증하는 중…";
+      signInAnonymously(auth).then(subscribeBoard).catch(e => {
+        $("#syncState").textContent = "연결 오류: " + (e?.code || "PERMISSION_DENIED");
+        console.error(e);
+      });
+      return;
+    }
+    $("#syncState").textContent = "연결 오류: " + (err?.code || "알 수 없음");
   });
 }
 
