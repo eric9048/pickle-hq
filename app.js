@@ -857,18 +857,25 @@ $("#campaignList").addEventListener("change", e => {
 });
 
 /* 5-5. 수익 · 장부 */
+function monthLabel(ym, fallback = "이번 달") {
+  const m = String(ym || "").match(/^\d{4}-(\d{2})$/);
+  return m ? `${Number(m[1])}월` : fallback;
+}
+
 function renderMoney() {
   const f = state.data?.finance || {};
   const aff = f.affiliate || {};
   const det = f.detailing || {};
   const box = $("#moneyGrid");
+  const affMonth = monthLabel(aff.month, "이번 달");
+  const detMonth = monthLabel(det.month, "이번 달");
 
   const cards = [];
 
   if (aff.total) {
     cards.push(`
       <div class="money accent">
-        <h4>11월 제휴 매출 합계</h4>
+        <h4>${affMonth} 제휴 매출 합계</h4>
         <div class="big">${won(aff.total.revenue)} <small>${aff.total.orders || 0}건</small></div>
         <div class="lines">
           <span>순이익 <b>${won(aff.total.profit)}</b></span>
@@ -904,7 +911,7 @@ function renderMoney() {
   if (det.jobs !== undefined) {
     cards.push(`
       <div class="money green clickable" data-go="detailing">
-        <h4>세차 · 디테일링 부업 (11월 누계)</h4>
+        <h4>세차 · 디테일링 부업 (${detMonth} 누계)</h4>
         <div class="big">${Number(det.jobs).toLocaleString("ko-KR")}회 <small>예상 급여 ${won(det.netPay)}</small></div>
         <div class="lines">
           <span>예상 청구합 <b>${won(det.billed)}</b> · 내 몫 60% ${won(det.partnerShare)} · 업체 40% ${won((det.billed || 0) - (det.partnerShare || 0))}</span>
@@ -2510,8 +2517,9 @@ function renderRevenueDetail() {
   const billed = Number(det.billed) || 0;
   // DB의 partnerShare 필드에는 사장님(박이만 님) 몫 60% 금액이 들어 있습니다(키 이름과 달리 업체 몫이 아님).
   const share = Number(det.partnerShare) || 0;
+  const detMonth = monthLabel(det.month, "이번 달");
   $("#revDetailing").innerHTML = det.jobs !== undefined ? `
-    <div class="sheet-row"><span class="k">수익원</span><span class="v"><b>세차 · 디테일링 부업</b> <span class="hint">11월 누계</span></span></div>
+    <div class="sheet-row"><span class="k">수익원</span><span class="v"><b>세차 · 디테일링 부업</b> <span class="hint">${detMonth} 누계</span></span></div>
     <div class="detail-num">${Number(det.jobs).toLocaleString("ko-KR")}회 <small>예상 급여 ${won(det.netPay)}</small></div>
     <div class="kv">
       ${kvRow("예상 청구합", won(billed))}
