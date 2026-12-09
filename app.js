@@ -865,9 +865,13 @@ function monthLabel(ym, fallback = "이번 달") {
 function renderMoney() {
   const f = state.data?.finance || {};
   const aff = f.affiliate || {};
+  const dig = f.digital || {};
+  const miri = dig.miricanvas || {};
+  const kmg = dig.kmong || {};
   const det = f.detailing || {};
   const box = $("#moneyGrid");
   const affMonth = monthLabel(aff.month, "이번 달");
+  const digMonth = monthLabel(dig.month || miri.month || kmg.month, "이번 달");
   const detMonth = monthLabel(det.month, "이번 달");
 
   const cards = [];
@@ -904,6 +908,45 @@ function renderMoney() {
         <div class="lines">
           <span>세전 수수료 <b>${won(aff.shopconnect.profit)}</b></span>
           <span>${esc(aff.shopconnect.note || "")}</span>
+        </div>
+      </div>`);
+  }
+
+  if (dig.miricanvas || dig.kmong) {
+    const digRev = (Number(miri.revenue) || 0) + (Number(kmg.revenue) || 0);
+    const digProfit = (Number(miri.profit) || 0) + (Number(kmg.profit) || 0);
+    const digOrders = (Number(miri.orders) || 0) + (Number(kmg.orders) || 0);
+    cards.push(`
+      <div class="money accent">
+        <h4>${digMonth} 디지털 상품 합계</h4>
+        <div class="big">${won(digRev)} <small>${digOrders}건</small></div>
+        <div class="lines">
+          <span>예상 수익 <b>${won(digProfit)}</b></span>
+          <span>${esc(dig.note || "미리캔버스 · 크몽 합산")}</span>
+        </div>
+      </div>`);
+  }
+
+  if (dig.miricanvas) {
+    cards.push(`
+      <div class="money clickable" data-go="miricanvas">
+        <h4>미리캔버스 (EricStudio)</h4>
+        <div class="big">${won(miri.profit ?? miri.revenue)} <small>${miri.orders || 0}건</small></div>
+        <div class="lines">
+          <span>승인 <b>${miri.approvedCount || 0}종</b> · 심사 대기 ${miri.pendingCount || 0}종</span>
+          <span>${esc(miri.note || "")}</span>
+        </div>
+      </div>`);
+  }
+
+  if (dig.kmong) {
+    cards.push(`
+      <div class="money clickable" data-go="kmong">
+        <h4>크몽 전자책 · 템플릿</h4>
+        <div class="big">${won(kmg.revenue)} <small>${kmg.orders || 0}건</small></div>
+        <div class="lines">
+          <span>예상 수익 <b>${won(kmg.profit)}</b> · 판매 중 ${kmg.liveCount || 0}건 / 대기 ${kmg.pendingCount || 0}건</span>
+          <span>${esc(kmg.note || "")}</span>
         </div>
       </div>`);
   }
@@ -2429,6 +2472,9 @@ function renderHome() {
   const campsOpen = camps.filter(c => c.status !== "submitted").length;
   const f = state.data?.finance || {};
   const aff = f.affiliate || {};
+  const dig = f.digital || {};
+  const digRev = (Number(dig.miricanvas?.revenue) || 0) + (Number(dig.kmong?.revenue) || 0);
+  const digProfit = (Number(dig.miricanvas?.profit) || 0) + (Number(dig.kmong?.profit) || 0);
   const det = f.detailing || {};
 
   $("#homeGrid").innerHTML = `
@@ -2461,8 +2507,8 @@ function renderHome() {
 
     <button class="home-card revenue" data-go="revenue" type="button">
       <span class="hc-top">💰 수익 · 장부</span>
-      <span class="hc-big">${won(aff.total?.revenue || 0)}</span>
-      <span class="hc-sub">제휴 순이익 ${won(aff.total?.profit || 0)}</span>
+      <span class="hc-big">${won((Number(aff.total?.revenue) || 0) + digRev)}</span>
+      <span class="hc-sub">제휴 ${won(aff.total?.profit || 0)} · 디지털 ${won(digProfit)}</span>
       <span class="hc-sub">세차·디테일링 예상 급여 ${won(det.netPay || 0)}</span>
       <span class="hc-go">수익·장부 열기 →</span>
     </button>
@@ -2488,6 +2534,9 @@ function renderRevenueDetail() {
   const aff = f.affiliate || {};
   const c = aff.coupang || {};
   const s = aff.shopconnect || {};
+  const dig = f.digital || {};
+  const miri = dig.miricanvas || {};
+  const kmg = dig.kmong || {};
   const det = f.detailing || {};
 
   $("#revCoupang").innerHTML = Object.keys(c).length ? `
@@ -2513,6 +2562,33 @@ function renderRevenueDetail() {
     </div>
     <div class="kv-note">값은 DB의 finance 노드에서 갱신됩니다. 12:00 제리 보고 → 13:00 로빈 취합.</div>`
     : `<div class="empty">쇼핑커넥트 데이터가 없습니다</div>`;
+
+  $("#revMiricanvas").innerHTML = Object.keys(miri).length ? `
+    <div class="sheet-row"><span class="k">수익원</span><span class="v"><b>미리캔버스 (EricStudio)</b></span></div>
+    <div class="detail-num">${won(miri.profit ?? miri.revenue)} <small>${miri.orders || 0}건</small></div>
+    <div class="kv">
+      ${kvRow("로열티 수익", won(miri.profit ?? miri.revenue))}
+      ${kvRow("승인 요소", `${miri.approvedCount || 0}종`)}
+      ${kvRow("심사 대기", `${miri.pendingCount || 0}종`)}
+      ${kvRow("비고", esc(miri.note || "-"))}
+      ${kvRow("데이터 경로", "hq/finance/digital/miricanvas")}
+    </div>
+    <div class="kv-note">값은 DB의 finance 노드에서 갱신됩니다. 09:00 제시 업로드·조회 → 13:00 로빈 취합.</div>`
+    : `<div class="empty">미리캔버스 데이터가 없습니다</div>`;
+
+  $("#revKmong").innerHTML = Object.keys(kmg).length ? `
+    <div class="sheet-row"><span class="k">수익원</span><span class="v"><b>크몽 전자책 · 템플릿</b></span></div>
+    <div class="detail-num">${won(kmg.revenue)} <small>${kmg.orders || 0}건</small></div>
+    <div class="kv">
+      ${kvRow("예상 수익", won(kmg.profit))}
+      ${kvRow("판매 중", `${kmg.liveCount || 0}건`)}
+      ${kvRow("심사 대기", `${kmg.pendingCount || 0}건`)}
+      ${kvRow("건당 평균 매출", avgWon(kmg.revenue, kmg.orders))}
+      ${kvRow("비고", esc(kmg.note || "-"))}
+      ${kvRow("데이터 경로", "hq/finance/digital/kmong")}
+    </div>
+    <div class="kv-note">값은 DB의 finance 노드에서 갱신됩니다. 13:00 로빈 취합.</div>`
+    : `<div class="empty">크몽 데이터가 없습니다</div>`;
 
   const billed = Number(det.billed) || 0;
   // DB의 partnerShare 필드에는 사장님(박이만 님) 몫 60% 금액이 들어 있습니다(키 이름과 달리 업체 몫이 아님).
@@ -3127,7 +3203,8 @@ function renderHomeExtras() {
   const waiting = tasks.filter(t => t.status === "waiting").length;
   const blog = blogArr();
   const aff = state.data?.finance?.affiliate || {};
-  const revenue = Number(aff.total?.revenue) || 0;
+  const dig = state.data?.finance?.digital || {};
+  const revenue = (Number(aff.total?.revenue) || 0) + (Number(dig.miricanvas?.revenue) || 0) + (Number(dig.kmong?.revenue) || 0);
   const connected = !!state.data;
   const today = todayMessageCount();
 
@@ -3141,7 +3218,7 @@ function renderHomeExtras() {
   setTextById("statContentSub", "블로그");
 
   setTextById("statMoney", wonShort(revenue));
-  setTextById("statMoneySub", "제휴 매출");
+  setTextById("statMoneySub", "제휴·디지털 매출");
 
   setTextById("heroBubbleText", today
     ? `오늘 남은 업무 ${doing + waiting}건(진행 ${doing} · 대기 ${waiting}), 회의실에 메시지 ${today}개가 오갔어요.`
