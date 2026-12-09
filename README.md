@@ -48,8 +48,9 @@
 ## 접속
 
 - 잠금 화면에서 PIN을 입력하면 입장합니다. 인증 상태는 브라우저 localStorage에 남고, 우측 상단 **나가기**로 해제합니다.
-- **DB 접근에는 Firebase 익명 로그인이 필요합니다**(2026-12-01 보안 규칙 `.read/.write: "auth != null"`). 화면 잠금을 풀면 `app.js`가 `signInAnonymously()`로 자동 로그인한 뒤 실시간 구독을 시작하므로 사용자가 따로 할 일은 없습니다. 브라우저가 오래된 세션이면 자동으로 다시 로그인합니다.
-- PIN `1247`은 화면 잠금일 뿐 보안 경계가 아닙니다. 데이터 보호는 위 Firebase 인증/규칙이 담당합니다. REST로 읽고 쓰려면 `identitytoolkit` 익명 로그인으로 받은 ID 토큰을 `?auth=` 로 붙이세요.
+- **DB 접근은 비서실 전용 계정 로그인으로 제한됩니다**(2026-12-09 보안 규칙: 루트 `.read/.write: false`, `hq`는 허용된 계정 UID만). 화면 잠금을 풀면 `app.js`가 대시보드 계정(`hq-web@pickle-hq.app`)으로 자동 로그인한 뒤 실시간 구독을 시작하므로 사용자가 따로 할 일은 없습니다. 브라우저에 옛 익명 세션이 남아 있으면 자동으로 지우고 다시 로그인합니다.
+- **권한 구분**: `hq-web`(대시보드) = 읽기 전체 + `tasks`·`feed`·`meeting`·`lounge`·`usage`·`content` 쓰기, `finance`·`meta`는 읽기만. 스크립트·팀원용 `hq-office` 계정은 전체 쓰기. 익명 로그인으로는 아무것도 읽고 쓸 수 없습니다.
+- PIN `1247`은 화면 잠금일 뿐 보안 경계가 아닙니다. 데이터 보호는 위 Firebase 인증/규칙이 담당합니다. REST로 읽고 쓰려면 비서실 계정의 ID 토큰을 `?auth=` 로 붙이세요(로컬은 `python3 tools/hq_auth.py`).
 - 대메뉴(홈·회의실·업무·콘텐츠·수익·장부)를 누르면 그 영역의 소메뉴만 보이고, 소메뉴를 누르면 상세가 열립니다.
 - 주소 해시로 현재 위치를 기억합니다: `#home`, `#meeting/room`, `#meeting/feed`, `#tasks/all|doing|waiting|done`, `#content/blog|threads|campaigns`, `#revenue/all|coupang|shopconnect|detailing`. 새로고침해도 그 자리로 돌아옵니다.
 - PIN을 바꾸려면 `app.js`의 `const PIN = "1247";` 값을 고쳐 커밋하면 됩니다.

@@ -8,7 +8,7 @@ import {
   getDatabase, ref, onValue, push, set, update, remove, off
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import {
-  getAuth, onAuthStateChanged, signInAnonymously
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 /* ── 1. 설정 ─────────────────────────────────────────────── */
@@ -25,6 +25,12 @@ const firebaseConfig = {
 
 /* 접속 PIN — 바꾸려면 아래 문자열만 수정하면 됩니다. */
 const PIN = "1247";
+
+/* 2026-12-09: DB 보안 규칙이 "허용된 계정(UID)" 방식으로 바뀌어, 대시보드는 비서실 전용
+   계정으로 로그인합니다. 이 계정은 읽기 전체 + 업무/피드/회의실/라운지/사용량/콘텐츠 쓰기만
+   허용되고, 수익·장부(finance)와 meta 는 읽기만 됩니다. */
+const HQ_EMAIL = "hq-web@pickle-hq.app";
+const HQ_PASSWORD = "cYIIDOADFEVr7h5Vy05Xafavskgz";
 const AUTH_KEY = "hq.auth.v1";
 const THEME_KEY = "hq.theme.v1";
 
@@ -260,15 +266,23 @@ let auth = null;
 let unsubBoard = null;
 let retriedAuth = false;
 
-/* 2026-12-01: DB 보안 규칙이 auth != null 로 잠겼으므로 익명 로그인 후에만 읽고 씁니다.
-   (PIN 1247 화면 잠금은 그대로이고, 인증은 사용자가 느끼지 못합니다.) */
-async function ensureAuth() {
+/* 2026-12-09: DB 보안 규칙이 "허용된 계정(UID)" 방식이라 비서실 전용 계정으로 로그인합니다.
+   (PIN 1247 화면 잠금은 그대로이고, 인증은 사용자가 느끼지 못합니다.)
+   이전 익명 세션이 브라우저에 남아 있으면 권한이 없으므로 지우고 다시 로그인합니다. */
+async function signInOffice() {
+  if (auth.currentUser && auth.currentUser.email !== HQ_EMAIL) {
+    try { await signOut(auth); } catch (e) { /* 무시 */ }
+  }
   if (auth.currentUser) return auth.currentUser;
+  const cred = await signInWithEmailAndPassword(auth, HQ_EMAIL, HQ_PASSWORD);
+  return cred.user;
+}
+
+async function ensureAuth() {
   await new Promise((resolve, reject) => {
     const unsub = onAuthStateChanged(auth, user => { unsub(); resolve(user); }, err => { unsub(); reject(err); });
   });
-  if (!auth.currentUser) await signInAnonymously(auth);
-  return auth.currentUser;
+  return signInOffice();
 }
 
 function startBoard() {
@@ -304,11 +318,11 @@ function subscribeBoard() {
     renderAll();
   }, err => {
     console.error(err);
-    /* 익명 계정이 정리되었거나 토큰이 만료된 경우 한 번만 다시 로그인해 재구독합니다. */
+    /* 세션이 만료됐거나 다른 계정으로 남아 있으면 한 번만 다시 로그인해 재구독합니다. */
     if (err && err.code === "PERMISSION_DENIED" && !retriedAuth) {
       retriedAuth = true;
       $("#syncState").textContent = "다시 인증하는 중…";
-      signInAnonymously(auth).then(subscribeBoard).catch(e => {
+      signInOffice().then(subscribeBoard).catch(e => {
         $("#syncState").textContent = "연결 오류: " + (e?.code || "PERMISSION_DENIED");
         console.error(e);
       });
