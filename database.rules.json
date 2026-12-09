@@ -1,0 +1,16 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "hq": {
+      ".read": "auth != null && (auth.uid === 'P9RWaFk2rQV2sa5Nega5JicTlNT2' || auth.uid === '4wEC4OdrwmPidybUhAT0gXEJK5w2' || auth.uid === 'YIvRYLfeD2TjHvhREw8hifyPvKJ2')",
+      ".write": "auth != null && auth.uid === 'P9RWaFk2rQV2sa5Nega5JicTlNT2'",
+      "tasks": { ".write": "auth != null && (auth.uid === '4wEC4OdrwmPidybUhAT0gXEJK5w2' || auth.uid === 'YIvRYLfeD2TjHvhREw8hifyPvKJ2')" },
+      "feed": { ".write": "auth != null && (auth.uid === '4wEC4OdrwmPidybUhAT0gXEJK5w2' || auth.uid === 'YIvRYLfeD2TjHvhREw8hifyPvKJ2')" },
+      "meeting": { ".write": "auth != null && (auth.uid === '4wEC4OdrwmPidybUhAT0gXEJK5w2' || auth.uid === 'YIvRYLfeD2TjHvhREw8hifyPvKJ2')" },
+      "lounge": { ".write": "auth != null && (auth.uid === '4wEC4OdrwmPidybUhAT0gXEJK5w2' || auth.uid === 'YIvRYLfeD2TjHvhREw8hifyPvKJ2')" },
+      "usage": { ".write": "auth != null && (auth.uid === '4wEC4OdrwmPidybUhAT0gXEJK5w2' || auth.uid === 'YIvRYLfeD2TjHvhREw8hifyPvKJ2')" },
+      "content": { ".write": "auth != null && (auth.uid === '4wEC4OdrwmPidybUhAT0gXEJK5w2' || auth.uid === 'YIvRYLfeD2TjHvhREw8hifyPvKJ2')" }
+    }
+  }
+}
