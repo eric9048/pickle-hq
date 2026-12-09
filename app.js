@@ -348,9 +348,22 @@ function renderAll() {
   renderHomeExtras();
 
   const meta = state.data?.meta || {};
+  /* updatedAt 은 epoch ms 로 쓰는 곳과 "YYYY-MM-DD HH:MM" 문자열로 쓰는 곳이 섞여 있어 둘 다 표시합니다. */
   $("#footStamp").textContent = meta.updatedAt
-    ? "최근 갱신 " + new Date(Number(meta.updatedAt)).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })
+    ? "최근 갱신 " + stampText(meta.updatedAt)
     : "초기 데이터 없음";
+}
+
+/* 갱신 시각 표시: 숫자(epoch ms)면 날짜로, 아니면 적힌 문자열을 그대로 보여줍니다. */
+function stampText(v) {
+  const n = Number(v);
+  if (Number.isFinite(n) && n > 0) {
+    const d = new Date(n);
+    if (!Number.isNaN(d.getTime())) {
+      return d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+  }
+  return String(v);
 }
 
 /* 5-1. 업무 보드 */
