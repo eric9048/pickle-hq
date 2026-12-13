@@ -868,10 +868,11 @@ function renderMoney() {
   const dig = f.digital || {};
   const miri = dig.miricanvas || {};
   const kmg = dig.kmong || {};
+  const kdp = dig.kdp || {};
   const det = f.detailing || {};
   const box = $("#moneyGrid");
   const affMonth = monthLabel(aff.month, "이번 달");
-  const digMonth = monthLabel(dig.month || miri.month || kmg.month, "이번 달");
+  const digMonth = monthLabel(dig.month || miri.month || kmg.month || kdp.month, "이번 달");
   const detMonth = monthLabel(det.month, "이번 달");
 
   const cards = [];
@@ -912,17 +913,17 @@ function renderMoney() {
       </div>`);
   }
 
-  if (dig.miricanvas || dig.kmong) {
-    const digRev = (Number(miri.revenue) || 0) + (Number(kmg.revenue) || 0);
-    const digProfit = (Number(miri.profit) || 0) + (Number(kmg.profit) || 0);
-    const digOrders = (Number(miri.orders) || 0) + (Number(kmg.orders) || 0);
+  if (dig.miricanvas || dig.kmong || dig.kdp) {
+    const digRev = (Number(miri.revenue) || 0) + (Number(kmg.revenue) || 0) + (Number(kdp.revenue) || 0);
+    const digProfit = (Number(miri.profit) || 0) + (Number(kmg.profit) || 0) + (Number(kdp.profit) || 0);
+    const digOrders = (Number(miri.orders) || 0) + (Number(kmg.orders) || 0) + (Number(kdp.orders) || 0);
     cards.push(`
       <div class="money accent">
         <h4>${digMonth} 디지털 상품 합계</h4>
         <div class="big">${won(digRev)} <small>${digOrders}건</small></div>
         <div class="lines">
           <span>예상 수익 <b>${won(digProfit)}</b></span>
-          <span>${esc(dig.note || "미리캔버스 · 크몽 합산")}</span>
+          <span>${esc(dig.note || "미리캔버스 · 크몽 · 아마존 KDP 합산")}</span>
         </div>
       </div>`);
   }
@@ -947,6 +948,21 @@ function renderMoney() {
         <div class="lines">
           <span>예상 수익 <b>${won(kmg.profit)}</b> · 판매 중 ${kmg.liveCount || 0}건 / 대기 ${kmg.pendingCount || 0}건</span>
           <span>${esc(kmg.note || "")}</span>
+        </div>
+      </div>`);
+  }
+
+  if (dig.kdp) {
+    const kdpRoyalty = Number(kdp.royaltyUsd) || 0;
+    const kdpPrice = Number(kdp.priceUsd) || 0;
+    cards.push(`
+      <div class="money clickable" data-go="kdp">
+        <h4>아마존 KDP (컬러링북)</h4>
+        <div class="big">${won(kdp.revenue)} <small>${kdp.orders || 0}건</small></div>
+        <div class="lines">
+          <span>예상 로열티 <b>${won(kdp.profit)}</b> · 권당 $${kdpRoyalty.toFixed(2)} <small>(정가 $${kdpPrice.toFixed(2)})</small></span>
+          <span>판매 중 ${kdp.liveCount || 0}종 · 심사 중 ${kdp.inReviewCount || 0}종 · ${esc(kdp.status || "-")}</span>
+          <span>${esc(kdp.note || "")}</span>
         </div>
       </div>`);
   }
@@ -2473,8 +2489,8 @@ function renderHome() {
   const f = state.data?.finance || {};
   const aff = f.affiliate || {};
   const dig = f.digital || {};
-  const digRev = (Number(dig.miricanvas?.revenue) || 0) + (Number(dig.kmong?.revenue) || 0);
-  const digProfit = (Number(dig.miricanvas?.profit) || 0) + (Number(dig.kmong?.profit) || 0);
+  const digRev = (Number(dig.miricanvas?.revenue) || 0) + (Number(dig.kmong?.revenue) || 0) + (Number(dig.kdp?.revenue) || 0);
+  const digProfit = (Number(dig.miricanvas?.profit) || 0) + (Number(dig.kmong?.profit) || 0) + (Number(dig.kdp?.profit) || 0);
   const det = f.detailing || {};
 
   $("#homeGrid").innerHTML = `
@@ -2537,6 +2553,7 @@ function renderRevenueDetail() {
   const dig = f.digital || {};
   const miri = dig.miricanvas || {};
   const kmg = dig.kmong || {};
+  const kdp = dig.kdp || {};
   const det = f.detailing || {};
 
   $("#revCoupang").innerHTML = Object.keys(c).length ? `
@@ -2589,6 +2606,24 @@ function renderRevenueDetail() {
     </div>
     <div class="kv-note">값은 DB의 finance 노드에서 갱신됩니다. 13:00 로빈 취합.</div>`
     : `<div class="empty">크몽 데이터가 없습니다</div>`;
+
+  const kdpBox = $("#revKdp");
+  if (kdpBox) kdpBox.innerHTML = Object.keys(kdp).length ? `
+    <div class="sheet-row"><span class="k">수익원</span><span class="v"><b>아마존 KDP (컬러링북)</b> <span class="hint">${esc(kdp.marketplace || "Amazon.com")}</span></span></div>
+    <div class="detail-num">${won(kdp.revenue)} <small>${kdp.orders || 0}건</small></div>
+    <div class="kv">
+      ${kvRow("예상 로열티 수익", won(kdp.profit))}
+      ${kvRow("판매 도서", esc(kdp.title || "-"))}
+      ${kvRow("출간 상태", `${esc(kdp.status || "-")} · 판매 중 ${kdp.liveCount || 0}종 / 심사 중 ${kdp.inReviewCount || 0}종`)}
+      ${kvRow("정가", kdp.priceUsd !== undefined ? `$${Number(kdp.priceUsd).toFixed(2)}` : "-")}
+      ${kvRow("권당 로열티", kdp.royaltyUsd !== undefined ? `$${Number(kdp.royaltyUsd).toFixed(2)}` : "-")}
+      ${kvRow("도서 ID · ISBN", `${esc(kdp.bookId || "-")} · ${esc(kdp.isbn || "-")}`)}
+      ${kvRow("건당 평균 매출", avgWon(kdp.revenue, kdp.orders))}
+      ${kvRow("비고", esc(kdp.note || "-"))}
+      ${kvRow("데이터 경로", "hq/finance/digital/kdp")}
+    </div>
+    <div class="kv-note">값은 DB의 finance 노드에서 갱신됩니다. 13:00 로빈 취합(KDP reports 당월 판매 부수·로열티 확인 · 원화 환산 반영).</div>`
+    : `<div class="empty">아마존 KDP 데이터가 없습니다</div>`;
 
   const billed = Number(det.billed) || 0;
   // DB의 partnerShare 필드에는 사장님(박이만 님) 몫 60% 금액이 들어 있습니다(키 이름과 달리 업체 몫이 아님).
@@ -3204,7 +3239,7 @@ function renderHomeExtras() {
   const blog = blogArr();
   const aff = state.data?.finance?.affiliate || {};
   const dig = state.data?.finance?.digital || {};
-  const revenue = (Number(aff.total?.revenue) || 0) + (Number(dig.miricanvas?.revenue) || 0) + (Number(dig.kmong?.revenue) || 0);
+  const revenue = (Number(aff.total?.revenue) || 0) + (Number(dig.miricanvas?.revenue) || 0) + (Number(dig.kmong?.revenue) || 0) + (Number(dig.kdp?.revenue) || 0);
   const connected = !!state.data;
   const today = todayMessageCount();
 
