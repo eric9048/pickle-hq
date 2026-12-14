@@ -21,6 +21,8 @@
   --p-lav: #EAE4F7;       --p-lav-ink: #7767B4;    --p-lav-line: #D7CDEF;
   --p-blush: #FBE3E4;     --p-blush-ink: #C1727A;  --p-blush-line: #F1CCD0;
   --p-peach: #FCE7D6;     --p-peach-ink: #C08550;  --p-peach-line: #F2D3B8;
+  /* 뮤즈(네이버 전담) — 네이버 초록을 파스텔로 줄인 톤 */
+  --p-leaf: #DDF1D6;      --p-leaf-ink: #2F7D4B;   --p-leaf-line: #BEE3B2;
 
   --accent: #6E9E7C;
   --accent-soft: #E3F1DF;
@@ -65,6 +67,7 @@ html[data-theme="dark"] {
   --p-lav: #33304A;    --p-lav-ink: #C8BCF0;    --p-lav-line: #473F66;
   --p-blush: #3E2C2D;  --p-blush-ink: #F0B6BB;  --p-blush-line: #573C3E;
   --p-peach: #3E3128;  --p-peach-ink: #EDBE8F;  --p-peach-line: #56422F;
+  --p-leaf: #26382A;   --p-leaf-ink: #9FD8AE;   --p-leaf-line: #3E5842;
 
   --accent: #9CC7A6;
   --accent-soft: #2E3C30;
@@ -811,6 +814,7 @@ a.mini-link:hover { text-decoration: underline; }
 .person.robin, .bubble.robin { --pc: var(--p-lav-ink); --pc-soft: var(--p-lav); }
 .person.jessi, .bubble.jessi { --pc: var(--p-blush-ink); --pc-soft: var(--p-blush); }
 .person.jerry, .bubble.jerry { --pc: var(--p-mint-ink); --pc-soft: var(--p-mint); }
+.person.muse, .bubble.muse { --pc: var(--p-leaf-ink); --pc-soft: var(--p-leaf); }
 .person.gemini, .bubble.gemini { --pc: var(--cyan); --pc-soft: var(--cyan-soft); }
 .person.chatgpt, .bubble.chatgpt { --pc: var(--emerald); --pc-soft: var(--emerald-soft); }
 
