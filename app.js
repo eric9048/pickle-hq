@@ -1275,7 +1275,7 @@ function renderMeetingPeople(arr) {
         <span class="person-text">
           <b>${esc(p.name)} <span class="live" aria-hidden="true"></span></b>
           <small class="u-label"><span class="u-use">${u.pct == null ? "" : `사용 ${u.pct}% · `}</span>${esc(u.label)}</small>
-          <small class="u-time"><span class="u-ago">${esc(when)}</span> <span class="u-suffix">갱신</span></small>
+          <small class="u-time"><span class="u-ago">${esc(when)}</span>${u.updatedAt ? ` <span class="u-suffix">갱신</span>` : ""}</small>
         </span>
         ${donutSvg(u.pct, u.tone)}
       </button>`;
@@ -3282,7 +3282,7 @@ function openUsageOverview() {
         ${avatarHtml(k)}
         <span class="usage-row-text">
           <b>${esc(p.name)}</b>
-          <small>${esc(u.label)} · ${esc(when)} 갱신</small>
+          <small>${esc(u.label)} · ${esc(when)}${u.updatedAt ? " 갱신" : ""}</small>
         </span>
         ${donutSvg(u.pct, u.tone)}
       </button>`;
