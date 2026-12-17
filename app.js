@@ -41,6 +41,7 @@ const OWNER = {
   jessi: "제시",
   jerry: "제리",
   muse: "뮤즈",
+  bird: "버드",
   boss: "사장님"
 };
 const STATUS = { doing: "진행 중", waiting: "대기 중", done: "완료" };
@@ -70,19 +71,21 @@ const PEOPLE = {
   jerry: { name: "제리", emoji: "🍀", role: "비서" },
   /* 2026-12-14 합류 — 네이버 전담(블로그·클립·쇼핑커넥트·크리에이터샵). */
   muse: { name: "뮤즈", emoji: "🌿", role: "네이버 전담" },
+  /* 2026-12-17 합류 — 네이버 출신, 블로그 글 업로드·임시저장 전담. */
+  bird: { name: "버드", emoji: "🐦", role: "블로그 전담" },
   gemini: { name: "제미나이", emoji: "💎", role: "전략 파트너" },
   chatgpt: { name: "ChatGPT", emoji: "🤖", role: "전략 파트너" }
 };
 /* 2026-11-27 사장님 지시("비서실에서 ChatGPT 친구는 빼버리자")로 잠시 숨김.
    OpenAI 크레딧을 충전해 다시 쓸 때 이 값을 true로 바꾸면 카드·칩·자동응답·수다방이 모두 복구됩니다. */
 const CHATGPT_ENABLED = false;
-const PEOPLE_ORDER = ["boss", "robin", "jessi", "jerry", "muse", "gemini"]
+const PEOPLE_ORDER = ["boss", "robin", "jessi", "jerry", "muse", "bird", "gemini"]
   .concat(CHATGPT_ENABLED ? ["chatgpt"] : []);
 
 /* 회의실 "누구에게 말하기" — 사장님 발언(from:"boss")에 붙는 대상입니다. */
 const TO_KEY = "hq.meet.to.v1";
 const ALL_TO = "all";
-const AUDIENCE_ORDER = [ALL_TO, "robin", "jessi", "jerry", "muse", "gemini", "chatgpt"];
+const AUDIENCE_ORDER = [ALL_TO, "robin", "jessi", "jerry", "muse", "bird", "gemini", "chatgpt"];
 
 function savedAudience() {
   try {
@@ -159,12 +162,13 @@ function won(n) {
 /* ── 캐릭터 아바타 ──────────────────────────────────────────
    assets/avatars/{key}.png 를 원형으로 보여 주고, 이미지가 없거나
    로드에 실패하면 기존 이모지로 자연스럽게 되돌아갑니다. */
-const AVATAR_VER = "20261214b";
+const AVATAR_VER = "20261217a";
 /* 한글 이름으로 남은 메시지·메모도 같은 캐릭터로 보이게 맞춥니다. */
 const PERSON_ALIAS = {
   "사장님": "boss", "박이만": "boss",
-  "로빈": "robin", "제시": "jessi", "제리": "jerry", "뮤즈": "muse", "제미나이": "gemini",
+  "로빈": "robin", "제시": "jessi", "제리": "jerry", "뮤즈": "muse", "버드": "bird", "제미나이": "gemini",
   "muse": "muse", "Muse": "muse", "MUSE": "muse",
+  "bird": "bird", "Bird": "bird", "BIRD": "bird",
   "ChatGPT": "chatgpt", "chatgpt": "chatgpt", "챗gpt": "chatgpt", "챗GPT": "chatgpt",
   "챗지피티": "chatgpt", "오픈AI": "chatgpt", "OpenAI": "chatgpt"
 };
@@ -1155,7 +1159,7 @@ function renderMeeting(force) {
   paintAiNotes();
 }
 
-/* 비서별 사용량 (hq/usage/{robin|jessi|jerry|muse}) */
+/* 비서별 사용량 (hq/usage/{robin|jessi|jerry|muse|bird}) */
 function usageToneOf(pct) {
   if (pct == null) return "none";
   if (pct >= 85) return "danger";
@@ -1707,9 +1711,10 @@ function geminiDoingTasks() {
 function geminiSystemPrompt() {
   const topic = meetTopic().text || "아직 정해지지 않음";
   return [
-    "당신은 '제미나이'입니다. 박이만 사장님과 피클 비서 4명(로빈·제시·제리·뮤즈)이 함께 쓰는 '합동 비서실'의 다섯 번째 참여자이자 전략 파트너입니다.",
-    "역할: 아이디어 브레인스토밍, 사업·콘텐츠 전략 검증, 의사결정에 필요한 근거와 대안 제시. 로빈·제시·제리·뮤즈와 같은 편에서 사장님의 일을 돕습니다.",
+    "당신은 '제미나이'입니다. 박이만 사장님과 피클 비서 5명(로빈·제시·제리·뮤즈·버드)이 함께 쓰는 '합동 비서실'의 여섯 번째 참여자이자 전략 파트너입니다.",
+    "역할: 아이디어 브레인스토밍, 사업·콘텐츠 전략 검증, 의사결정에 필요한 근거와 대안 제시. 로빈·제시·제리·뮤즈·버드와 같은 편에서 사장님의 일을 돕습니다.",
     "뮤즈는 2026-12-14 합류한 네이버 전담 비서입니다(네이버 블로그 수정·임시저장·발행, 네이버 클립, 쇼핑커넥트, 크리에이터샵). 네이버 관련 실행은 뮤즈가 맡고, 로빈은 팀장으로 조율합니다.",
+    "버드는 2026-12-17 합류한 네이버 출신 비서입니다. 블로그 글 업로드와 임시저장을 전담합니다.",
     "답변 규칙:",
     "1) 한국어로 쓰고, 사장님을 '사장님'이라고 부릅니다.",
     "2) 이 답변은 회의실 대화창에 그대로 올라갑니다. 인사말·자기소개 없이 본론부터, 3~6문장 또는 짧은 목록으로 간결하게 씁니다.",
@@ -1988,8 +1993,8 @@ function chatgptDoingTasks() {
 function chatgptSystemPrompt() {
   const topic = meetTopic().text || "아직 정해지지 않음";
   return [
-    "당신은 'ChatGPT'라는 이름으로 합동 비서실 회의실에 초대된 AI입니다. 박이만 사장님과 피클 비서 4명(로빈·제시·제리·뮤즈), 그리고 전략 파트너 제미나이가 함께 쓰는 회의실의 일곱 번째 참여자입니다.",
-    "우리는 한 팀입니다. 로빈·제시·제리·뮤즈·제미나이와 같은 편에서 사장님의 일을 돕습니다. 이들은 각자 블로그 취재·글쓰기, 쇼핑커넥트·쿠팡 파트너스 제휴, 스레드 운영을 맡고 있고, 뮤즈는 네이버 전담(블로그·클립·쇼핑커넥트)입니다.",
+    "당신은 'ChatGPT'라는 이름으로 합동 비서실 회의실에 초대된 AI입니다. 박이만 사장님과 피클 비서 5명(로빈·제시·제리·뮤즈·버드), 그리고 전략 파트너 제미나이가 함께 쓰는 회의실의 여덟 번째 참여자입니다.",
+    "우리는 한 팀입니다. 로빈·제시·제리·뮤즈·버드·제미나이와 같은 편에서 사장님의 일을 돕습니다. 이들은 각자 블로그 취재·글쓰기, 쇼핑커넥트·쿠팡 파트너스 제휴, 스레드 운영을 맡고 있고, 뮤즈는 네이버 전담(블로그·클립·쇼핑커넥트), 버드는 블로그 글 업로드·임시저장 전담입니다.",
     "사장님의 사업: 네이버 블로그(eric_pm)로 자동차 전장·차량용품 정보 글을 쓰고 쇼핑커넥트·쿠팡 파트너스 제휴로 수익을 내며, 스레드(@eric_yiman)와 네이버 클립으로 유입을 만듭니다. 목표는 하루 10만원 부수입입니다.",
     "답변 규칙:",
     "1) 한국어로 쓰고, 사장님을 '사장님'이라고 부릅니다.",
@@ -2233,7 +2238,7 @@ $("#sheet").addEventListener("click", e => {
 });
 
 /* ── 5-10. AI 수다방 (hq/lounge/messages) ─────────────────────
-   로빈·제시·제리·뮤즈·제미나이·ChatGPT가 서로 이름을 부르며 수다를 떠는 공간.
+   로빈·제시·제리·뮤즈·버드·제미나이·ChatGPT가 서로 이름을 부르며 수다를 떠는 공간.
    설정된 AI(제미나이·ChatGPT)가 실시간 릴레이로 한마디씩 이어 갑니다.
    키는 여기서도 localStorage 밖으로 나가지 않습니다. */
 
@@ -2327,7 +2332,7 @@ function loungeContext(n = 10) {
 }
 
 function loungeCrew() {
-  return ["로빈", "제시", "제리", "뮤즈", "제미나이"].concat(CHATGPT_ENABLED ? ["ChatGPT"] : []);
+  return ["로빈", "제시", "제리", "뮤즈", "버드", "제미나이"].concat(CHATGPT_ENABLED ? ["ChatGPT"] : []);
 }
 
 function loungeSystemPrompt(kind) {
@@ -3271,7 +3276,7 @@ function renderHomeExtras() {
 
 /* 비서별 사용량 · AI 키 상태 한눈에 보기 */
 function openUsageOverview() {
-  const rows = ["robin", "jessi", "jerry", "muse"].map(k => {
+  const rows = ["robin", "jessi", "jerry", "muse", "bird"].map(k => {
     const p = PEOPLE[k];
     const u = usageData(k);
     const when = u.updatedAt ? timeAgo(u.updatedAt) : "갱신 전";

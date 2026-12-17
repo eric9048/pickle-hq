@@ -23,6 +23,8 @@
   --p-peach: #FCE7D6;     --p-peach-ink: #C08550;  --p-peach-line: #F2D3B8;
   /* 뮤즈(네이버 전담) — 네이버 초록을 파스텔로 줄인 톤 */
   --p-leaf: #DDF1D6;      --p-leaf-ink: #2F7D4B;   --p-leaf-line: #BEE3B2;
+  /* 버드(블로그 전담) — 하늘빛 스카이블루 파스텔 톤 */
+  --p-sky: #DCEFFB;       --p-sky-ink: #3B7EA8;    --p-sky-line: #BCE0F4;
 
   --accent: #6E9E7C;
   --accent-soft: #E3F1DF;
@@ -68,6 +70,7 @@ html[data-theme="dark"] {
   --p-blush: #3E2C2D;  --p-blush-ink: #F0B6BB;  --p-blush-line: #573C3E;
   --p-peach: #3E3128;  --p-peach-ink: #EDBE8F;  --p-peach-line: #56422F;
   --p-leaf: #26382A;   --p-leaf-ink: #9FD8AE;   --p-leaf-line: #3E5842;
+  --p-sky: #23394A;    --p-sky-ink: #9CCBE8;    --p-sky-line: #34536B;
 
   --accent: #9CC7A6;
   --accent-soft: #2E3C30;
@@ -815,6 +818,7 @@ a.mini-link:hover { text-decoration: underline; }
 .person.jessi, .bubble.jessi { --pc: var(--p-blush-ink); --pc-soft: var(--p-blush); }
 .person.jerry, .bubble.jerry { --pc: var(--p-mint-ink); --pc-soft: var(--p-mint); }
 .person.muse, .bubble.muse { --pc: var(--p-leaf-ink); --pc-soft: var(--p-leaf); }
+.person.bird, .bubble.bird { --pc: var(--p-sky-ink); --pc-soft: var(--p-sky); }
 .person.gemini, .bubble.gemini { --pc: var(--cyan); --pc-soft: var(--cyan-soft); }
 .person.chatgpt, .bubble.chatgpt { --pc: var(--emerald); --pc-soft: var(--emerald-soft); }
 
@@ -823,6 +827,10 @@ a.mini-link:hover { text-decoration: underline; }
   gap: 8px; margin-bottom: 12px;
 }
 .meet-people[data-people="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.meet-people[data-people="7"] { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.meet-people[data-people="7"] .person { padding: 8px 7px 8px 6px; gap: 6px; }
+.meet-people[data-people="7"] .donut { width: 40px; height: 40px; }
+.meet-people[data-people="7"] .person-text b { font-size: .76rem; gap: 4px; }
 .person {
   display: flex; align-items: center; gap: 8px; min-width: 0;
   background: var(--pc-soft, var(--card-2));
@@ -1302,6 +1310,10 @@ html[data-theme="dark"] .toast { background: #F3EDE1; color: #2B2822; }
   .row-form .btn { grid-column: 1 / -1; }
   .money .big { font-size: 1.35rem; }
   .meet-people { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .meet-people[data-people="6"], .meet-people[data-people="7"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .meet-people[data-people="7"] .person { padding: 9px 4px 8px; gap: 5px; }
+  .meet-people[data-people="7"] .donut { width: 40px; height: 40px; }
+  .meet-people[data-people="7"] .person-text b { font-size: .74rem; gap: 5px; }
   .meet-room { height: min(54vh, 420px); }
   .bubble { max-width: 92%; }
   .meet-topic { flex-wrap: wrap; }
@@ -1313,6 +1325,7 @@ html[data-theme="dark"] .toast { background: #F3EDE1; color: #2B2822; }
 
 @media (max-width: 560px) {
   .meet-people { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .meet-people[data-people="6"], .meet-people[data-people="7"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .person {
     display: grid; grid-template-columns: 1fr; justify-items: center;
     gap: 5px; padding: 9px 4px 8px; text-align: center;
