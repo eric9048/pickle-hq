@@ -827,10 +827,8 @@ a.mini-link:hover { text-decoration: underline; }
   gap: 8px; margin-bottom: 12px;
 }
 .meet-people[data-people="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.meet-people[data-people="7"] { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.meet-people[data-people="7"] .person { padding: 8px 7px 8px 6px; gap: 6px; }
-.meet-people[data-people="7"] .donut { width: 40px; height: 40px; }
-.meet-people[data-people="7"] .person-text b { font-size: .76rem; gap: 4px; }
+/* 7인 체제(버드 합류) — 한 줄에 7장을 밀어 넣으면 제미나이 이름이 줄바꿈되어 4+3 두 줄로 정리 */
+.meet-people[data-people="7"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .person {
   display: flex; align-items: center; gap: 8px; min-width: 0;
   background: var(--pc-soft, var(--card-2));
@@ -1311,9 +1309,6 @@ html[data-theme="dark"] .toast { background: #F3EDE1; color: #2B2822; }
   .money .big { font-size: 1.35rem; }
   .meet-people { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .meet-people[data-people="6"], .meet-people[data-people="7"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .meet-people[data-people="7"] .person { padding: 9px 4px 8px; gap: 5px; }
-  .meet-people[data-people="7"] .donut { width: 40px; height: 40px; }
-  .meet-people[data-people="7"] .person-text b { font-size: .74rem; gap: 5px; }
   .meet-room { height: min(54vh, 420px); }
   .bubble { max-width: 92%; }
   .meet-topic { flex-wrap: wrap; }
